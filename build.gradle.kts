@@ -166,8 +166,8 @@ modrinth {
     uploadFile.set(tasks.shadowJar)
 
     dependencies {
-        // https://modrinth.com/plugin/packetevents/version/2.14.0+spigot
-        optional.version("packetevents", "2.14.0+spigot")
+        // https://modrinth.com/plugin/packetevents/version/
+        optional.version("packetevents", "$packetEventsVersion+spigot")
     }
 }
 
@@ -177,7 +177,7 @@ java {
 
 fun resolveJavaVersion(): Int {
     return when {
-        paperApiVersion.startsWith("26.") -> 25 // Java 25 since Minecraft 26.1
-        else -> 21 // Java 21 for Minecraft versions 1.20.5 to 1.21.11
+        paperApiVersion.startsWith("1.") -> 21 // Java 21 for Minecraft versions 1.20.5 to 1.21.11
+        else -> 25 // Java 25 since Minecraft 26.1
     }
 }
