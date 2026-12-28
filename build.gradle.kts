@@ -3,8 +3,8 @@ import de.undercouch.gradle.tasks.download.Download
 
 plugins {
     id("java")
-    id("io.papermc.paperweight.userdev") version "2.0.0-beta.21"
-    id("xyz.jpenilla.run-paper") version "3.0.2"
+    id("io.papermc.paperweight.userdev") version "2.0.0-beta.24"
+    id("xyz.jpenilla.run-paper") version "3.2.0"
     id("com.gradleup.shadow") version "9.4.2"
     id("com.modrinth.minotaur") version "2.+"
     id("de.undercouch.download") version "5.7.0"
@@ -18,20 +18,19 @@ repositories {
         url = uri("https://repo.papermc.io/repository/maven-public/")
     }
     maven { url = uri("https://repo.codemc.io/repository/maven-releases/") }
-    maven { url = uri("https://repo.codemc.io/repository/maven-snapshots/") }
 }
 
-val groupId: String by project
-val projectVersion: String by project
+val groupId: String = providers.gradleProperty("groupId").get()
+val projectVersion: String = providers.gradleProperty("projectVersion").get()
 
 group = groupId
 version = projectVersion
 
-val paperApiVersion: String by project
-val serverType: String by project
-val packetEventsVersion: String by project
-val bStatsVersion: String by project
-val configUpdaterVersion: String by project
+val paperApiVersion: String = providers.gradleProperty("paperApiVersion").get()
+val serverType: String = providers.gradleProperty("serverType").get()
+val packetEventsVersion: String = providers.gradleProperty("packetEventsVersion").get()
+val bStatsVersion: String = providers.gradleProperty("bStatsVersion").get()
+val configUpdaterVersion: String = providers.gradleProperty("configUpdaterVersion").get()
 
 dependencies {
     // PaperMC (via paperweight)
@@ -52,11 +51,13 @@ dependencies {
 }
 
 val localServerDir = "local-server" // Change the server directory here
-val serverPort = 25565  // Change the server port here
+val serverPort = 25565              // Change the server port here
 
 val sanitizedPaperVersion = paperApiVersion
-    .replace(Regex("\\.build.*"), "") // 26.1.2.build.+  ->  26.1.2
-    .replace("-R0.1-SNAPSHOT", "") // 1.20.6-R0.1-SNAPSHOT  ->  1.20.6
+    .replace(Regex("\\.build.*"), "") // 26.1.2.build.+        ->  26.1.2
+    .replace("-R0.1-SNAPSHOT", "")     // 1.20.6-R0.1-SNAPSHOT  ->  1.20.6
+val paperMajorVersion = sanitizedPaperVersion.split('.')[0].toInt()
+val paperMinorVersion = sanitizedPaperVersion.split('.')[1].toInt()
 
 tasks {
     runServer {
@@ -84,27 +85,43 @@ tasks {
         doFirst {
             val serverProperties = file("$localServerDir/$serverType-$sanitizedPaperVersion/server.properties")
             val bukkitYml = file("$localServerDir/$serverType-$sanitizedPaperVersion/bukkit.yml")
+            val paperGlobalYml = file("$localServerDir/$serverType-$sanitizedPaperVersion/config/paper-global.yml")
             val bStatsConfigYml = file("$localServerDir/$serverType-$sanitizedPaperVersion/plugins/bStats/config.yml")
 
-            listOf(serverProperties, bukkitYml, bStatsConfigYml).forEach { file ->
+            listOf(serverProperties, bukkitYml, paperGlobalYml, bStatsConfigYml).forEach { file ->
                 file.parentFile.mkdirs()
             }
-            serverProperties.writeText( // Edit server.properties here
+            serverProperties.writeText(
                 """
-                allow-nether=false
                 enable-command-block=true
                 difficulty=peaceful
                 gamemode=creative
                 level-type=minecraft\:flat
                 motd=A local ${serverType.replaceFirstChar { it.uppercase() }} server
+                online-mode=false
                 """.trimIndent()
             )
-            bukkitYml.writeText( // Edit bukkit.yml here
-                """
-                settings:
-                  allow-end: false
-                """.trimIndent()
-            )
+            if (paperMajorVersion < 26 || (paperMajorVersion == 26 && paperMinorVersion < 4)) { // Before 26.4
+                serverProperties.writeText(
+                    """
+                    allow-nether=false
+                    """.trimIndent()
+                )
+                bukkitYml.writeText(
+                    """
+                    settings:
+                      allow-end: false
+                    """.trimIndent()
+                )
+            } else {
+                paperGlobalYml.writeText( // Config files were merged in paper-global.yml since 26.4
+                    """
+                    misc:
+                      enable-end: false
+                      enable-nether: false
+                    """.trimIndent()
+                )
+            }
             bStatsConfigYml.writeText("enabled: false") // Disable bStats
         }
     }
@@ -147,9 +164,9 @@ tasks {
     }
 }
 
-val projectVersionType: String by project
-val compatibleLoaders: String by project
-val supportedGameVersions: String by project
+val projectVersionType: String = providers.gradleProperty("projectVersionType").get()
+val supportedGameVersions: String = providers.gradleProperty("supportedGameVersions").get()
+val compatibleLoaders: String = providers.gradleProperty("compatibleLoaders").get()
 
 modrinth {
     token.set(providers.environmentVariable("MODRINTH_TOKEN"))
@@ -166,7 +183,7 @@ modrinth {
     uploadFile.set(tasks.shadowJar)
 
     dependencies {
-        // https://modrinth.com/plugin/packetevents/version/
+        // https://modrinth.com/plugin/packetevents/versions
         optional.version("packetevents", "$packetEventsVersion+spigot")
     }
 }
@@ -177,7 +194,7 @@ java {
 
 fun resolveJavaVersion(): Int {
     return when {
-        paperApiVersion.startsWith("1.") -> 21 // Java 21 for Minecraft versions 1.20.5 to 1.21.11
-        else -> 25 // Java 25 since Minecraft 26.1
+        paperMajorVersion == 1 -> 21 // Java 21: Minecraft versions 1.20.5 to 1.21.11
+        else -> 25                   // Java 25: since Minecraft 26.1
     }
 }

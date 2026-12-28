@@ -17,11 +17,13 @@ public class KibMetrics {
     public static void init(Plugin plugin, ConfigManager configManager) {
         Metrics metrics = new Metrics(plugin, SERVICE_ID);
 
+        // Enabled in game modes
         metrics.addCustomChart(new SimplePie(Rule.ONLY_USE_KIB_IN_CREATIVE_MODE.getName(), () -> {
             boolean onlyEnabledInCreativeMode = configManager.getConfig().onlyEnabledInCreativeMode();
             return onlyEnabledInCreativeMode ? "Creative mode only" : "All game modes";
         }));
 
+        // PacketEvents status
         metrics.addCustomChart(new SimplePie(Rule.USE_PACKET_EVENTS_IF_DETECTED.getName(), () -> {
             Config config = configManager.getConfig();
             if (!config.usePacketEventsIfDetected()) return "Disabled";
@@ -29,6 +31,7 @@ public class KibMetrics {
             return "In use";
         }));
 
+        // Max blocks recorded
         metrics.addCustomChart(new SimplePie(Rule.MAX_BLOCKS.getName(), () -> {
             int maxBlocks = configManager.getConfig().maxBlocks();
             if (maxBlocks <= 0) return "Disabled";
