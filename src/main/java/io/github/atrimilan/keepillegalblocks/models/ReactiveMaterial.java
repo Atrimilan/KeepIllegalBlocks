@@ -49,6 +49,7 @@ public enum ReactiveMaterial implements MaterialType {
     GRASS("grass"),
     HANGING_ROOTS("hanging_roots"),
     HANGING_SIGN("hanging_signs"),
+    ICE_CRYSTAL("ice_crystals"),
     LADDER("ladders"),
     LANTERN("lanterns"),
     LEAF_LITTER("leaf_litters"),

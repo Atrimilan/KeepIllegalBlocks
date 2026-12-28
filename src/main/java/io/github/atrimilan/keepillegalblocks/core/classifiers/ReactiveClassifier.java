@@ -47,6 +47,7 @@ public class ReactiveClassifier extends AbstractClassifier<ReactiveMaterial> {
             case Wall ignored -> ReactiveMaterial.WALL;
 
             // Backward & forward compatibility (for interface that does not exist in all Minecraft versions)
+            case BlockData bd when hasAnyInterface(bd, "IceCrystal") -> ReactiveMaterial.ICE_CRYSTAL;
             case BlockData bd when hasAnyInterface(bd, "LeafLitter") -> ReactiveMaterial.LEAF_LITTER;
             case BlockData bd when hasAnyInterface(bd, "Speleothem", "PointedDripstone") -> ReactiveMaterial.SPELEOTHEM;
 
