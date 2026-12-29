@@ -5,8 +5,10 @@ import io.github.atrimilan.keepillegalblocks.models.ReactiveMaterial;
 import io.github.atrimilan.keepillegalblocks.utils.DebugUtils;
 import org.bukkit.Material;
 
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.Set;
 
 import static io.github.atrimilan.keepillegalblocks.utils.DebugUtils.MessageType.ERROR;
 import static io.github.atrimilan.keepillegalblocks.utils.DebugUtils.MessageType.OK;
@@ -58,5 +60,13 @@ public class MaterialRegistry {
 
     public int getInteractableCount() {
         return interactableMaterials.size();
+    }
+
+    public Set<Material> getAllReactiveMaterials() {
+        return Collections.unmodifiableSet(reactiveMaterials.keySet());
+    }
+
+    public Set<Material> getAllInteractableMaterials() {
+        return Collections.unmodifiableSet(interactableMaterials.keySet());
     }
 }

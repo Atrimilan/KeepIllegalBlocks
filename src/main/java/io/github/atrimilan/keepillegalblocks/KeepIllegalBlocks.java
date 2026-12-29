@@ -45,7 +45,7 @@ public class KeepIllegalBlocks extends JavaPlugin {
     }
 
     private void registerPluginCommands() {
-        KibCommand kibCommand = new KibCommand(configManager, registryLoader, getLogger());
+        KibCommand kibCommand = new KibCommand(configManager, registryLoader, materialRegistry, getLogger());
 
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
             final Commands commands = event.registrar();
