@@ -9,6 +9,7 @@ import io.github.atrimilan.keepillegalblocks.events.bukkit.BlockInteractionListe
 import io.github.atrimilan.keepillegalblocks.services.BlockRestorationService;
 import io.github.atrimilan.keepillegalblocks.utils.DebugUtils;
 import io.github.atrimilan.keepillegalblocks.utils.KibMetrics;
+import io.github.atrimilan.keepillegalblocks.utils.UpdateChecker;
 import io.papermc.paper.command.brigadier.Commands;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -23,6 +24,8 @@ public class KeepIllegalBlocks extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        UpdateChecker.check(this);
+
         configManager.initConfig();
         List<LoadResult> results = registryLoader.loadMaterialRegistry(configManager.getConfig());
 
