@@ -84,6 +84,7 @@ reactive_materials:
     grass: true
     hanging_roots: true
     hanging_signs: true
+    ice_crystals: true
     ladders: true
     lanterns: true
     leaf_litters: true

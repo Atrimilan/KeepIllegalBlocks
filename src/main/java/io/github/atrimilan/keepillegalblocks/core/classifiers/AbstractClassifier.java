@@ -8,10 +8,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.Tag;
 import org.bukkit.block.data.BlockData;
 
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 public abstract class AbstractClassifier<T extends MaterialType> {
 
@@ -51,16 +48,27 @@ public abstract class AbstractClassifier<T extends MaterialType> {
     protected abstract T classifyBlockData(BlockData m);
 
     /**
-     * Check if the block data class directly implements one of the given target interfaces.
+     * Check if the block data class implements one of the given target interfaces, searching recursively through
+     * inherited interfaces.
      *
      * @param bd               The {@link BlockData} to check
      * @param targetInterfaces The simple names of the interfaces to look up
-     * @return {@code true} if the block data class implements at least one of the given target interfaces,
-     * {@code false} otherwise.
+     * @return {@code true} if at least one target interface is found in the type hierarchy, {@code false} otherwise.
      */
     protected boolean hasAnyInterface(BlockData bd, String... targetInterfaces) {
         Set<String> targets = Set.of(targetInterfaces);
-        return Arrays.stream(bd.getClass().getInterfaces()).map(Class::getSimpleName).anyMatch(targets::contains);
+        return hasAnyInterfaceRecursive(bd.getClass(), targets, new HashSet<>());
+    }
+
+    private boolean hasAnyInterfaceRecursive(Class<?> clazz, Set<String> targets, Set<Class<?>> visited) {
+        if (clazz == null || !visited.add(clazz)) return false;
+
+        for (Class<?> interfazz : clazz.getInterfaces()) {
+            if (targets.contains(interfazz.getSimpleName()) || hasAnyInterfaceRecursive(interfazz, targets, visited)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

@@ -1,6 +1,6 @@
 # Keep Illegal Blocks
 
-KIB is a Paper plugin that prevents illegal blocks from breaking when a player interacts with an adjacent block.
+KIB prevents illegal blocks from breaking or being updated when a player right-clicks on an adjacent block.
 
 <table>
   <tr>
@@ -47,16 +47,16 @@ interact with an adjacent block.
 
 When an illegally placed block breaks or updates, its own adjacent blocks can be affected too, causing a chain reaction.
 
+#### → This plugin fixes this behavior by restoring your illegally placed blocks.
+
+<br/>
+
 For example, these illegal blocks can be placed in the following ways:
 
 * Force-placed with Axiom and its "No update" feature
 * Force-placed with WorldEdit with `//perf off`
 * Force-placed with the `/setblock` Minecraft command in `strict` mode (that prevents triggering block updates)
 * Updated with a Debug Stick
-
-#### → This plugin fixes this behavior by restoring your illegally placed blocks.
-
-<br/>
 
 In KIB, illegal blocks are called **"reactives"**, and the blocks that can be interacted with are called
 **"interactables"** (if they can trigger adjacent block updates).
@@ -252,8 +252,8 @@ player).
 
 ## Can the restoration be any smoother?
 
-**Yes, [PacketEvents](https://modrinth.com/plugin/packetevents) is highly recommended to improve client-side rendering
-and performance.**
+**Yes, the [PacketEvents](https://modrinth.com/plugin/packetevents) plugin is highly recommended to improve client-side
+rendering and performance.**
 
 It is automatically detected by KIB, and it is used to tweak network packets and make restorations completely
 transparent by canceling reactive block break sounds and particles, as well as hiding flickering during restoration.

@@ -4,8 +4,7 @@
 &nbsp;[![Modrinth version](https://img.shields.io/modrinth/v/i4WvDCnD?style=for-the-badge&logo=modrinth)](https://modrinth.com/plugin/keep-illegal-blocks)
 &nbsp;[![GitHub License](https://img.shields.io/github/license/Atrimilan/KeepIllegalBlocks?style=for-the-badge)](https://github.com/Atrimilan/KeepIllegalBlocks/blob/master/LICENSE)
 
-Paper plugin that prevents illegal blocks from breaking or being updated when a player interacts with an adjacent
-block.
+KIB prevents illegal blocks from breaking or being updated when a player right-clicks on an adjacent block.
 
 <table>
   <tr>
@@ -48,16 +47,16 @@ interact with an adjacent block.
 
 When an illegally placed block breaks or updates, its own adjacent blocks can be affected too, causing a chain reaction.
 
+#### → This plugin fixes this behavior by restoring your illegally placed blocks.
+
+<br/>
+
 For example, these illegal blocks can be placed in the following ways:
 
 * Force-placed with Axiom and its "No update" feature
 * Force-placed with WorldEdit with `//perf off`
 * Force-placed with the `/setblock` Minecraft command in `strict` mode (that prevents triggering block updates)
 * Updated with a Debug Stick
-
-#### → This plugin fixes this behavior by restoring your illegally placed blocks.
-
-<br/>
 
 In KIB, illegal blocks are called **"reactives"**, and the blocks that can be interacted with are called
 **"interactables"** (if they can trigger adjacent block updates).
@@ -247,10 +246,10 @@ player).
 
 </details>
 
-### 5. Can the restoration be any smoother?
+### <a id="packetevents"></a> 5. Can the restoration be any smoother?
 
-**Yes, [PacketEvents](https://modrinth.com/plugin/packetevents) is highly recommended to improve client-side rendering
-and performance.**
+**Yes, the [PacketEvents](https://modrinth.com/plugin/packetevents) plugin is highly recommended to improve client-side
+rendering and performance.**
 
 It is automatically detected by KIB, and it is used to tweak network packets and make restorations completely
 transparent by canceling reactive block break sounds and particles, as well as hiding flickering during restoration.
@@ -285,12 +284,13 @@ Download the plugin from Modrinth: https://modrinth.com/plugin/keep-illegal-bloc
 Place the JAR file in the `./plugins` directory of your server.
 
 > [!TIP]
-> The [PacketEvents](https://modrinth.com/plugin/packetevents) plugin is highly recommended to improve client-side
+> As explained in **[5. Can the restoration be any smoother?](#packetevents)**,
+> the [PacketEvents](https://modrinth.com/plugin/packetevents) plugin is highly recommended to improve client-side
 > rendering and performance, by disabling break particles and block flickering.
 
 ### 2. Configuration
 
-To configure KIB (with commands or in config.yml), see [How do I configure?](#config).
+To configure KIB (with commands or in config.yml), see **[4. How do I configure?](#config)**.
 
 ## Developer guide
 

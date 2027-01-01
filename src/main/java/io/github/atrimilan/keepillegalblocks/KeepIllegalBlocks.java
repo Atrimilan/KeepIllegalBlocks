@@ -4,13 +4,14 @@ import io.github.atrimilan.keepillegalblocks.commands.KibCommand;
 import io.github.atrimilan.keepillegalblocks.config.ConfigManager;
 import io.github.atrimilan.keepillegalblocks.core.MaterialRegistry;
 import io.github.atrimilan.keepillegalblocks.core.RegistryLoader;
-import io.github.atrimilan.keepillegalblocks.events.bukkit.BlockInteractionListener;
 import io.github.atrimilan.keepillegalblocks.data.LoadResult;
+import io.github.atrimilan.keepillegalblocks.events.bukkit.BlockInteractionListener;
 import io.github.atrimilan.keepillegalblocks.services.BlockRestorationService;
 import io.github.atrimilan.keepillegalblocks.utils.DebugUtils;
+import io.github.atrimilan.keepillegalblocks.utils.KibMetrics;
+import io.github.atrimilan.keepillegalblocks.utils.UpdateChecker;
 import io.papermc.paper.command.brigadier.Commands;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
-import org.bstats.bukkit.Metrics;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.List;
@@ -23,6 +24,8 @@ public class KeepIllegalBlocks extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        UpdateChecker.check(this);
+
         configManager.initConfig();
         List<LoadResult> results = registryLoader.loadMaterialRegistry(configManager.getConfig());
 
@@ -32,7 +35,7 @@ public class KeepIllegalBlocks extends JavaPlugin {
 
         DebugUtils.setServer(getServer());
 
-        new Metrics(this, 28933); // bStats
+        KibMetrics.init(this, configManager); // Add bStats metrics (with custom charts)
 
         registerPluginEvents();
         registerPluginCommands();
@@ -45,7 +48,7 @@ public class KeepIllegalBlocks extends JavaPlugin {
     }
 
     private void registerPluginCommands() {
-        KibCommand kibCommand = new KibCommand(configManager, registryLoader, getLogger());
+        KibCommand kibCommand = new KibCommand(configManager, registryLoader, materialRegistry, getLogger());
 
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
             final Commands commands = event.registrar();

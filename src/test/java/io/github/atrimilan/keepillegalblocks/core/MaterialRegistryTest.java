@@ -8,6 +8,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.Set;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -57,5 +59,25 @@ class MaterialRegistryTest {
         assertEquals(InteractableMaterial.NONE, materialRegistry.getInteractableMaterial(Material.QUARTZ_BLOCK));
 
         assertEquals(InteractableMaterial.NONE, materialRegistry.getInteractableMaterial(Material.CRAFTING_TABLE));
+    }
+
+    @Test
+    void shouldGetAllReactiveMaterials() {
+        materialRegistry.registerReactive(Material.RED_BED, ReactiveMaterial.BED);
+        materialRegistry.registerReactive(Material.STONE_BUTTON, ReactiveMaterial.SWITCH);
+
+        Set<Material> materials = materialRegistry.getAllReactiveMaterials();
+        assertEquals(Set.of(Material.RED_BED, Material.STONE_BUTTON), materials);
+        assertThrows(UnsupportedOperationException.class, () -> materials.add(Material.STONE)); // unmodifiableSet
+    }
+
+    @Test
+    void shouldGetAllInteractableMaterials() {
+        materialRegistry.registerInteractable(Material.STONE_BUTTON, InteractableMaterial.STONE_BUTTON);
+        materialRegistry.registerInteractable(Material.LEVER, InteractableMaterial.LEVER);
+
+        Set<Material> materials = materialRegistry.getAllInteractableMaterials();
+        assertEquals(Set.of(Material.STONE_BUTTON, Material.LEVER), materials);
+        assertThrows(UnsupportedOperationException.class, () -> materials.add(Material.STONE)); // unmodifiableSet
     }
 }
