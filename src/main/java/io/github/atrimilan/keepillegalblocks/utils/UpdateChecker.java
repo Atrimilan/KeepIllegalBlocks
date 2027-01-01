@@ -24,12 +24,16 @@ public class UpdateChecker {
      * update is available and compatible with the current server version and loader.
      */
     public static void check(JavaPlugin plugin) {
+        check(plugin, HTTP_CLIENT);
+    }
+
+    static void check(JavaPlugin plugin, HttpClient httpClient) {
         String serverLoader = plugin.getServer().getName();
         String serverVersion = plugin.getServer().getMinecraftVersion(); // Version of the MC server
 
         String pluginName = plugin.getPluginMeta().getName();
-        String author = plugin.getPluginMeta().getAuthors().isEmpty() ? //
-                        plugin.getPluginMeta().getAuthors().getFirst() : "";
+        String author = plugin.getPluginMeta().getAuthors().isEmpty() ? "" : //
+                        plugin.getPluginMeta().getAuthors().getFirst();
         String kibVersion = plugin.getPluginMeta().getVersion(); // Current plugin version on the server
         String mcVersion = plugin.getPluginMeta().getAPIVersion(); // Lowest compatible MC version of the plugin
 
@@ -46,7 +50,7 @@ public class UpdateChecker {
                 .header("User-Agent", userAgent) //
                 .build();
 
-        HTTP_CLIENT.sendAsync(request, HttpResponse.BodyHandlers.ofString()) //
+        httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofString()) //
                 .thenAccept(res -> {
                     if (res.statusCode() != 200) return;
 

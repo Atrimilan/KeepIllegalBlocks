@@ -31,7 +31,7 @@ class AbstractClassifierTest {
         public interface FirstInterfaceStub {
         }
 
-        public interface SecondInterfaceStub {
+        public interface SecondInterfaceStub extends FirstInterfaceStub {
         }
 
         @Test
@@ -44,6 +44,12 @@ class AbstractClassifierTest {
         void shouldBlockDataHaveAnyInterfaceFromExpectedList() {
             var mockBlock = mock(BlockData.class, Mockito.withSettings().extraInterfaces(SecondInterfaceStub.class));
             assertTrue(classifier.hasAnyInterface(mockBlock, "FirstInterfaceStub", "SecondInterfaceStub"));
+        }
+
+        @Test
+        void shouldBlockDataHaveInheritedInterface() {
+            var mockBlock = mock(BlockData.class, Mockito.withSettings().extraInterfaces(SecondInterfaceStub.class));
+            assertTrue(classifier.hasAnyInterface(mockBlock, "FirstInterfaceStub"));
         }
 
         @Test

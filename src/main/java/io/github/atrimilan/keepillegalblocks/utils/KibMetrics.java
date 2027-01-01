@@ -17,29 +17,32 @@ public class KibMetrics {
     public static void init(Plugin plugin, ConfigManager configManager) {
         Metrics metrics = new Metrics(plugin, SERVICE_ID);
 
-        // Enabled in game modes
-        metrics.addCustomChart(new SimplePie(Rule.ONLY_USE_KIB_IN_CREATIVE_MODE.getName(), () -> {
-            boolean onlyEnabledInCreativeMode = configManager.getConfig().onlyEnabledInCreativeMode();
-            return onlyEnabledInCreativeMode ? "Creative mode only" : "All game modes";
-        }));
+        metrics.addCustomChart(new SimplePie( // Enabled in game modes
+                Rule.ONLY_USE_KIB_IN_CREATIVE_MODE.getName(), () -> getGameModeLabel(configManager.getConfig())));
 
-        // PacketEvents status
-        metrics.addCustomChart(new SimplePie(Rule.USE_PACKET_EVENTS_IF_DETECTED.getName(), () -> {
-            Config config = configManager.getConfig();
-            if (!config.usePacketEventsIfDetected()) return "Disabled";
-            if (!config.packetEventsPresent()) return "Not detected";
-            return "In use";
-        }));
+        metrics.addCustomChart(new SimplePie( // PacketEvents status
+                Rule.USE_PACKET_EVENTS_IF_DETECTED.getName(), () -> getPacketEventsLabel(configManager.getConfig())));
 
-        // Max blocks recorded
-        metrics.addCustomChart(new SimplePie(Rule.MAX_BLOCKS.getName(), () -> {
-            int maxBlocks = configManager.getConfig().maxBlocks();
-            if (maxBlocks <= 0) return "Disabled";
-            if (maxBlocks <= 100) return "<= 100";
-            if (maxBlocks <= 500) return "101 - 500";
-            if (maxBlocks <= 1000) return "501 - 1000";
-            if (maxBlocks <= 5000) return "1001 - 5000";
-            return "> 5000";
-        }));
+        metrics.addCustomChart(new SimplePie( // Max blocks recorded
+                Rule.MAX_BLOCKS.getName(), () -> getMaxBlocksLabel(configManager.getConfig().maxBlocks())));
+    }
+
+    static String getGameModeLabel(Config config) {
+        return config.onlyEnabledInCreativeMode() ? "Creative mode only" : "All game modes";
+    }
+
+    static String getPacketEventsLabel(Config config) {
+        if (!config.usePacketEventsIfDetected()) return "Disabled";
+        if (!config.packetEventsPresent()) return "Not detected";
+        return "In use";
+    }
+
+    static String getMaxBlocksLabel(int maxBlocks) {
+        if (maxBlocks <= 0) return "Disabled";
+        if (maxBlocks <= 100) return "<= 100";
+        if (maxBlocks <= 500) return "101 - 500";
+        if (maxBlocks <= 1000) return "501 - 1000";
+        if (maxBlocks <= 5000) return "1001 - 5000";
+        return "> 5000";
     }
 }

@@ -4,9 +4,14 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.suggestion.Suggestion;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import com.mojang.brigadier.tree.ArgumentCommandNode;
 import com.mojang.brigadier.tree.CommandNode;
 import io.github.atrimilan.keepillegalblocks.BukkitMockFactory;
+import io.github.atrimilan.keepillegalblocks.config.Config;
 import io.github.atrimilan.keepillegalblocks.config.ConfigManager;
+import io.github.atrimilan.keepillegalblocks.core.MaterialRegistry;
 import io.github.atrimilan.keepillegalblocks.core.RegistryLoader;
 import io.github.atrimilan.keepillegalblocks.models.MaterialGroup;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
@@ -24,6 +29,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -45,6 +54,9 @@ class KibBlacklistCommandNodeTest {
 
     @Mock
     private RegistryLoader registryLoader;
+
+    @Mock
+    private MaterialRegistry materialRegistry;
 
     @Mock
     private ConfigManager configManager;
@@ -82,6 +94,7 @@ class KibBlacklistCommandNodeTest {
         CommandNode<CommandSourceStack> addMaterialNode = addNode.getChild("material");
         assertNotNull(addMaterialNode);
         assertNotNull(addMaterialNode.getCommand());
+        assertNotNull(((ArgumentCommandNode<CommandSourceStack, ?>) addMaterialNode).getCustomSuggestions());
 
         CommandNode<CommandSourceStack> removeNode = materialGroupNode.getChild("remove");
         assertNotNull(removeNode);
@@ -90,12 +103,52 @@ class KibBlacklistCommandNodeTest {
         CommandNode<CommandSourceStack> removeMaterialNode = removeNode.getChild("material");
         assertNotNull(removeMaterialNode);
         assertNotNull(removeMaterialNode.getCommand());
+        assertNotNull(((ArgumentCommandNode<CommandSourceStack, ?>) removeMaterialNode).getCustomSuggestions());
 
         when(sender.hasPermission("kib.blacklist")).thenReturn(false);
         assertFalse(node.getRequirement().test(source));
 
         when(sender.hasPermission("kib.blacklist")).thenReturn(true);
         assertTrue(node.getRequirement().test(source));
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = MaterialGroup.class)
+    void shouldSuggestClassifiedMaterialsWhenAddingToBlacklist(MaterialGroup group) throws Exception {
+        Material matchingMaterial = switch (group) {
+            case REACTIVE -> Material.RED_BED;
+            case INTERACTABLE -> Material.SPRUCE_DOOR;
+        };
+        String playerInput = matchingMaterial.getKey().getKey().substring(0, 3).toUpperCase(); // Simulate partial input
+        Set<Material> classifiedMaterials = Set.of(matchingMaterial, Material.STONE_BUTTON);
+
+        switch (group) {
+            case REACTIVE -> when(materialRegistry.getAllReactiveMaterials()).thenReturn(classifiedMaterials);
+            case INTERACTABLE -> when(materialRegistry.getAllInteractableMaterials()).thenReturn(classifiedMaterials);
+        }
+
+        assertEquals(List.of(matchingMaterial.getKey().toString()), getSuggestions(group, "add", playerInput));
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = MaterialGroup.class)
+    void shouldSuggestBlacklistedMaterialsWhenRemovingFromBlacklist(MaterialGroup group) throws Exception {
+        var blacklists = Map.of(group, Set.of(Material.SPRUCE_DOOR.name(), "INVALID_MATERIAL"));
+        var config = new Config(false, 0, false, false, blacklists, Map.of());
+        when(configManager.getConfig()).thenReturn(config);
+
+        var expectedSuggestions = List.of(Material.SPRUCE_DOOR.getKey().toString());
+        var actualSuggestions = getSuggestions(group, "remove", "PRuc"); // Partial input for SPRUCE_DOOR
+        assertEquals(expectedSuggestions, actualSuggestions);
+    }
+
+    private List<String> getSuggestions(MaterialGroup group, String action, String playerInput) throws Exception {
+        CommandNode<CommandSourceStack> node = kibBlacklistCommandNode.build().build().getChild(group.getName())
+                .getChild(action).getChild("material");
+
+        return ((ArgumentCommandNode<CommandSourceStack, ?>) node).getCustomSuggestions()
+                .getSuggestions(ctx, new SuggestionsBuilder(playerInput, 0)).join().getList().stream()
+                .map(Suggestion::getText).toList();
     }
 
     @ParameterizedTest
